@@ -1,32 +1,1406 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的第一个网站</title>
-    <style>
-        body {
-            background: #eaf3ff;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 80px 20px;
-        }
-        h1 { color: #2463a5; }
-        button {
-            padding: 12px 25px;
-            background: #3985dc;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>药业风云：创新药研发之旅</title>
+<style>
+  :root {
+    --c-bg1: #fef6e4;
+    --c-bg2: #d4f0f0;
+    --c-primary: #0f766e;
+    --c-primary-dark: #115e59;
+    --c-accent: #f97316;
+    --c-danger: #e11d48;
+    --c-warn: #d97706;
+    --c-success: #16a34a;
+    --c-ink: #1e293b;
+    --c-card: #ffffff;
+    --radius: 18px;
+    --shadow: 0 6px 0 rgba(30, 41, 59, .12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 16px; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: linear-gradient(160deg, var(--c-bg1) 0%, var(--c-bg2) 100%);
+    color: var(--c-ink);
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: block; animation: fadeIn .4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* ===== 顶部指标栏 ===== */
+  #hud {
+    display: none;
+    position: sticky; top: 0; z-index: 50;
+    background: #fff;
+    border-bottom: 3px solid #1e293b;
+    padding: 8px 12px;
+  }
+  #hud.show { display: block; }
+  .hud-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  .stat {
+    flex: 1; min-width: 70px;
+    background: #f8fafc; border: 2px solid #1e293b; border-radius: 12px;
+    padding: 4px 8px; text-align: center;
+    transition: transform .2s;
+  }
+  .stat.bump { transform: scale(1.12); }
+  .stat .label { font-size: .7rem; color: #64748b; }
+  .stat .value { font-weight: 800; font-size: 1rem; }
+  .stat-bar { height: 6px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-top: 2px; }
+  .stat-bar i { display: block; height: 100%; border-radius: 4px; transition: width .5s ease; }
+  .stat .value.good { color: var(--c-success); }
+  .stat .value.bad { color: var(--c-danger); }
+  #progressChip {
+    background: var(--c-primary); color: #fff; border: 2px solid #1e293b;
+    border-radius: 12px; padding: 4px 10px; font-weight: 700; font-size: .8rem;
+    white-space: nowrap;
+  }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 16px; }
+
+  /* ===== 通用组件 ===== */
+  .card {
+    background: var(--c-card);
+    border: 3px solid #1e293b;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-family: inherit; font-size: 1rem; font-weight: 700;
+    padding: 12px 22px; border-radius: 14px;
+    border: 3px solid #1e293b;
+    background: #fff; color: var(--c-ink);
+    cursor: pointer; box-shadow: 0 4px 0 #1e293b;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 0 0 #1e293b; }
+  .btn.primary { background: var(--c-primary); color: #fff; }
+  .btn.accent { background: var(--c-accent); color: #fff; }
+  .btn.ghost { background: #f1f5f9; }
+  .btn.danger { background: var(--c-danger); color: #fff; }
+  .btn.small { padding: 8px 14px; font-size: .85rem; border-radius: 10px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .tag {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    border: 2px solid #1e293b; font-size: .75rem; font-weight: 700;
+    background: #fef3c7; margin-right: 6px;
+  }
+  .tag.blue { background: #dbeafe; }
+  .tag.green { background: #dcfce7; }
+  .tag.pink { background: #fce7f3; }
+
+  /* ===== 首页 ===== */
+  #homeScreen { text-align: center; }
+  .hero { padding: 48px 16px 24px; }
+  .hero .pills { font-size: 64px; display: inline-block; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  h1.title {
+    font-size: clamp(1.8rem, 6vw, 3rem); font-weight: 900; line-height: 1.25;
+    color: var(--c-primary-dark);
+    text-shadow: 3px 3px 0 #ffe4a3;
+    margin: 8px 0 4px;
+  }
+  .subtitle { color: #64748b; font-weight: 600; margin-bottom: 24px; }
+  .hero-characters { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 20px 0 28px; }
+  .mini-char {
+    width: 88px; background: #fff; border: 3px solid #1e293b; border-radius: 16px;
+    padding: 10px 6px; box-shadow: 0 4px 0 rgba(30,41,59,.15);
+    transition: transform .2s;
+  }
+  .mini-char:hover { transform: translateY(-6px) rotate(-2deg); }
+  .mini-char .face { font-size: 34px; }
+  .mini-char .nm { font-size: .72rem; font-weight: 700; margin-top: 4px; }
+  .home-actions { display: flex; flex-direction: column; gap: 12px; max-width: 300px; margin: 0 auto; }
+  .footer-note { color: #94a3b8; font-size: .78rem; margin: 30px 0 16px; }
+
+  /* ===== 关卡地图 ===== */
+  #mapScreen .container { padding-bottom: 40px; }
+  .map-head { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 20px; flex-wrap: wrap; gap: 10px; }
+  .map-head h2 { color: var(--c-primary-dark); font-size: 1.4rem; }
+  .level-path { position: relative; display: flex; flex-direction: column; gap: 14px; }
+  .level-node {
+    display: flex; align-items: center; gap: 14px;
+    background: #fff; border: 3px solid #1e293b; border-radius: 16px;
+    padding: 12px 16px; box-shadow: var(--shadow);
+    cursor: pointer; transition: transform .15s;
+    text-align: left; width: 100%; font-family: inherit;
+  }
+  .level-node:nth-child(even) { flex-direction: row-reverse; text-align: right; }
+  .level-node:hover:not(.locked) { transform: scale(1.02); }
+  .level-node.locked { opacity: .5; cursor: not-allowed; filter: grayscale(.6); }
+  .level-node.done { background: #f0fdf4; }
+  .level-node .node-face {
+    font-size: 38px; width: 64px; height: 64px; flex-shrink: 0;
+    background: #fef3c7; border: 3px solid #1e293b; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .level-node .node-info { flex: 1; }
+  .level-node .node-title { font-weight: 800; font-size: 1rem; }
+  .level-node .node-role { font-size: .8rem; color: #64748b; }
+  .node-status { font-size: 1.2rem; }
+
+  /* ===== 游戏界面 ===== */
+  #gameScreen .container { padding-bottom: 60px; }
+  .stage-banner {
+    background: linear-gradient(135deg, var(--c-primary) 0%, #0d9488 100%);
+    border: 3px solid #1e293b; border-radius: var(--radius);
+    color: #fff; padding: 18px 20px; margin: 16px 0;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .stage-banner .face {
+    font-size: 46px; width: 72px; height: 72px; flex-shrink: 0;
+    background: rgba(255,255,255,.25); border: 3px solid #fff;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    animation: bounceIn .6s ease;
+  }
+  @keyframes bounceIn { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .stage-banner .stage-no { font-size: .78rem; opacity: .9; letter-spacing: 2px; }
+  .stage-banner h2 { font-size: 1.25rem; line-height: 1.3; }
+  .stage-banner .role { font-size: .85rem; background: rgba(255,255,255,.25); border-radius: 999px; padding: 2px 12px; display: inline-block; margin-top: 6px; }
+
+  .story {
+    background: #fffbeb; border: 3px solid #1e293b; border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+    position: relative;
+  }
+  .story::before {
+    content: "📖 剧情"; position: absolute; top: -14px; left: 14px;
+    background: var(--c-accent); color: #fff; border: 2px solid #1e293b;
+    font-size: .7rem; font-weight: 800; padding: 1px 10px; border-radius: 999px;
+  }
+  .narration { animation: fadeIn .4s ease; }
+  .speaker { font-weight: 800; color: var(--c-primary-dark); margin-bottom: 4px; }
+
+  .event-box { animation: fadeIn .4s ease; }
+  .event-question { font-weight: 800; font-size: 1.05rem; margin-bottom: 14px; }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice {
+    text-align: left; font-family: inherit; width: 100%;
+    background: #fff; border: 3px solid #1e293b; border-radius: 14px;
+    padding: 12px 16px; cursor: pointer; box-shadow: 0 4px 0 #1e293b;
+    transition: transform .12s, box-shadow .12s, background .2s;
+  }
+  .choice:hover:not(:disabled) { transform: translateY(-2px); background: #f0fdfa; }
+  .choice:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #1e293b; }
+  .choice:disabled { opacity: .5; cursor: not-allowed; }
+  .choice .ch-title { font-weight: 800; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .choice .ch-desc { font-size: .85rem; color: #64748b; margin-top: 3px; }
+  .ch-risk { font-size: .7rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; border: 2px solid #1e293b; white-space: nowrap; }
+  .ch-risk.low { background: #dcfce7; }
+  .ch-risk.mid { background: #fef3c7; }
+  .ch-risk.high { background: #fee2e2; }
+
+  .result-box { animation: popIn .35s ease; }
+  @keyframes popIn { 0% { transform: scale(.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .result-title { font-weight: 900; font-size: 1.15rem; margin-bottom: 8px; }
+  .result-title.ok { color: var(--c-success); }
+  .result-title.meh { color: var(--c-warn); }
+  .result-title.bad { color: var(--c-danger); }
+  .effect-line { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+  .fx { font-size: .8rem; font-weight: 800; border: 2px solid #1e293b; border-radius: 999px; padding: 2px 10px; }
+  .fx.up { background: #dcfce7; color: #166534; }
+  .fx.down { background: #fee2e2; color: #991b1b; }
+  .case-note {
+    background: #eff6ff; border: 2px dashed #3b82f6; border-radius: 12px;
+    padding: 10px 14px; font-size: .85rem; margin-top: 12px; color: #1e40af;
+  }
+  .case-note b { color: #1d4ed8; }
+
+  .nav-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+  /* ===== 结局 ===== */
+  #endScreen { text-align: center; }
+  .end-face { font-size: 72px; margin: 30px 0 10px; animation: bounceIn .8s ease; }
+  .end-title { font-size: 1.7rem; font-weight: 900; margin-bottom: 10px; }
+  .end-desc { max-width: 560px; margin: 0 auto 20px; color: #475569; }
+  .end-stats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+  .end-stat { background: #fff; border: 3px solid #1e293b; border-radius: 14px; padding: 10px 18px; box-shadow: var(--shadow); }
+  .end-stat .v { font-size: 1.4rem; font-weight: 900; }
+  .end-stat .l { font-size: .75rem; color: #64748b; }
+  .rank-badge {
+    display: inline-block; font-weight: 900; font-size: 1.1rem;
+    background: #fef3c7; border: 3px solid #1e293b; border-radius: 999px;
+    padding: 6px 24px; margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+
+  /* ===== 弹窗 ===== */
+  #modalOverlay {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(15, 23, 42, .5);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  #modalOverlay.show { display: flex; }
+  .modal {
+    background: #fff; border: 3px solid #1e293b; border-radius: var(--radius);
+    box-shadow: var(--shadow); max-width: 420px; width: 100%;
+    padding: 22px; text-align: center; animation: popIn .3s ease;
+  }
+  .modal h3 { margin-bottom: 10px; }
+  .modal .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #1e293b; color: #fff; padding: 10px 22px; border-radius: 999px;
+    font-weight: 700; font-size: .9rem; z-index: 200; opacity: 0;
+    transition: all .35s ease; pointer-events: none; max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 560px) {
+    .stat { min-width: 62px; padding: 3px 5px; }
+    .stat .value { font-size: .85rem; }
+    .stage-banner { flex-direction: row; padding: 14px; }
+    .stage-banner .face { font-size: 34px; width: 56px; height: 56px; }
+    .level-node .node-face { width: 52px; height: 52px; font-size: 28px; }
+    .card { padding: 14px; }
+    .btn { padding: 10px 16px; }
+  }
+  @media (min-width: 760px) {
+    .level-node { max-width: 620px; }
+    .level-node:nth-child(odd) { align-self: flex-start; }
+    .level-node:nth-child(even) { align-self: flex-end; }
+  }
+</style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
 </head>
 <body>
-    <h1>欢迎来到我的网站！</h1>
-    <p>这是我使用 GitHub 制作的第一个网页。</p>
-    <button onclick="alert('网站运行成功！')">
-        点击体验
-    </button>
+
+<!-- 顶部指标栏 -->
+<header id="hud">
+  <div class="hud-row">
+    <div class="stat" id="statFunds">
+      <div class="label">💰 资金</div>
+      <div class="value" id="vFunds">80</div>
+      <div class="stat-bar"><i id="bFunds" style="background:#f59e0b;width:80%"></i></div>
+    </div>
+    <div class="stat" id="statEvidence">
+      <div class="label">🔬 科学证据</div>
+      <div class="value" id="vEvidence">50</div>
+      <div class="stat-bar"><i id="bEvidence" style="background:#3b82f6;width:50%"></i></div>
+    </div>
+    <div class="stat" id="statRep">
+      <div class="label">声誉 企业声誉</div>
+      <div class="value" id="vRep">60</div>
+      <div class="stat-bar"><i id="bRep" style="background:#a855f7;width:60%"></i></div>
+    </div>
+    <div class="stat" id="statProg">
+      <div class="label">📈 研发进度</div>
+      <div class="value" id="vProg">0</div>
+      <div class="stat-bar"><i id="bProg" style="background:#22c55e;width:0%"></i></div>
+    </div>
+    <div id="progressChip">第 1 / 10 阶段</div>
+  </div>
+</header>
+
+<!-- 首页 -->
+<main id="homeScreen" class="screen active">
+  <div class="hero">
+    <span class="pills">💊</span>
+    <h1 class="title">药业风云<br>创新药研发之旅</h1>
+    <p class="subtitle">从靶点发现到上市警戒 · 一款真实药学生涯模拟游戏</p>
+    <div class="hero-characters" id="heroChars"></div>
+    <div class="home-actions">
+      <button class="btn primary" id="btnStart">🚀 开始新的旅程</button>
+      <button class="btn accent" id="btnContinue">📂 继续冒险</button>
+      <button class="btn ghost" id="btnAbout">ℹ️ 玩法说明</button>
+    </div>
+    <p class="footer-note">游戏基于真实药学研发案例改编 · 进度自动保存在本设备浏览器中</p>
+  </div>
+</main>
+
+<!-- 关卡地图 -->
+<main id="mapScreen" class="screen">
+  <div class="container">
+    <div class="map-head">
+      <h2>🗺️ 研发旅程地图</h2>
+      <div>
+        <button class="btn small ghost" id="btnBackHome">🏠 主页</button>
+        <button class="btn small danger" id="btnReset">🗑 重置进度</button>
+      </div>
+    </div>
+    <div class="level-path" id="levelPath"></div>
+  </div>
+</main>
+
+<!-- 游戏界面 -->
+<main id="gameScreen" class="screen">
+  <div class="container" id="gameContainer"></div>
+</main>
+
+<!-- 结局界面 -->
+<main id="endScreen" class="screen">
+  <div class="container" id="endContainer"></div>
+</main>
+
+<!-- 弹窗 -->
+<div id="modalOverlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   药业风云：创新药研发之旅
+   纯 HTML + CSS + 原生 JavaScript，单文件游戏
+   ============================================================ */
+
+/* ---------- 数据：十关剧情 ---------- */
+// 每关: title 阶段名, role 职业, face 角色形象, intro 开场剧情,
+// events: [{ text, choices: [{ label, desc, risk, effect, flag, outcomes: [{w 概率权重, ok 结果类型, text, effect}] }] }]
+// effect: { funds, evidence, rep, prog } 正负数值
+const LEVELS = [
+  {
+    id: 1, title: "靶点发现", role: "药物靶点研究员", face: "🔬",
+    intro: "2020年代初，你在一家中型生物制药公司的研发部工作。公司管线老化，CEO 希望立项一个针对晚期实体瘤的全新靶点。文献提示：某种罕见突变蛋白在肿瘤血管新生中异常高表达，可能与患者生存期相关。你面前有两条截然不同的立项思路。",
+    caseNote: "真实案例：诺华科学家发现 BCR-ABL 融合蛋白是慢粒白血病的驱动靶点，由此诞生的伊马替尼（格列卫）成为靶向药的开山之作。",
+    events: [
+      {
+        text: "立项评审会上，研发总裁问：我们的资源有限，第一枪打哪里？",
+        choices: [
+          {
+            label: "全力押注罕见突变新靶点", desc: "机制新颖，专利空间大，但验证数据尚少，风险与机遇并存", risk: "high",
+            effect: { funds: -10, evidence: +5, rep: +5 },
+            flag: "novelTarget",
+            outcomes: [
+              { w: 55, ok: "ok", text: "你的团队在一组患者肿瘤样本中反复验证了突变蛋白的致癌信号通路，论文登上顶刊，公司声名大噪！", effect: { funds: -5, evidence: +15, rep: +10 } },
+              { w: 45, ok: "meh", text: "早期数据忽好忽坏：小鼠模型效果显著，但类器官实验出现矛盾信号。你决定补做实验，烧掉了更多经费。", effect: { funds: -10, evidence: +5 } }
+            ]
+          },
+          {
+            label: "跟随热门靶点做快速跟随药（Fast-follow）", desc: "已有跨国药企验证了临床可行性，风险低，但竞争惨烈、易陷入专利战", risk: "low",
+            effect: { funds: -5, evidence: +8, rep: -5 },
+            flag: "followTarget",
+            outcomes: [
+              { w: 80, ok: "ok", text: "团队迅速完成了候选靶点的成药性评估，内部信心大增，只是投资人抱怨你们『没有原创故事』。", effect: { evidence: +5, rep: -5 } },
+              { w: 20, ok: "bad", text: "竞品公司突然宣布抢占核心专利并提起侵权预警，法务紧急介入，项目被迫改道。", effect: { funds: -8, rep: -5 } }
+            ]
+          },
+          {
+            label: "与高校共建转化医学中心，逐步筛选", desc: "花钱慢工出细活，同时给公司积累学术声誉", risk: "mid",
+            effect: { funds: -15, evidence: +10, rep: +3 },
+            outcomes: [
+              { w: 70, ok: "ok", text: "联合实验室揭牌，一名青年学者带来全新的『合成致死』筛选思路，为管线储备了后备靶点。", effect: { evidence: +8, rep: +5 } },
+              { w: 30, ok: "meh", text: "合作推进缓慢，学术团队更关心发论文而非成药，你不得不派人驻点推进。", effect: { funds: -5 } }
+            ]
+          }
+        ]
+      },
+      {
+        text: "团队成员小林发现：现有患者数据显示突变蛋白高表达者对现有化疗反而更耐药。如何处理这个意外发现？",
+        choices: [
+          {
+            label: "公开数据，转向『耐药机制』新方向", desc: "可能有重大科学价值，但要推翻部分既有假设", risk: "mid",
+            effect: { funds: -5, evidence: +8 },
+            flag: "resistanceInsight",
+            outcomes: [
+              { w: 60, ok: "ok", text: "耐药数据被同行认可，公司受邀在国际肿瘤大会上做报告，科学证据大幅提升。", effect: { evidence: +10, rep: +5 } },
+              { w: 40, ok: "meh", text: "审稿人质疑样本量太小，团队埋头补实验，多花了三个月。", effect: { funds: -5, evidence: +3 } }
+            ]
+          },
+          {
+            label: "保密数据，继续原定靶点开发", desc: "专注推进，避免节外生枝", risk: "low",
+            effect: { funds: -3, evidence: +2 },
+            outcomes: [
+              { w: 75, ok: "ok", text: "团队心无旁骛地完成了靶点验证报告，里程碑如期达成。", effect: { evidence: +5 } },
+              { w: 25, ok: "bad", text: "另一家公司抢先发表了类似耐药机制研究，你的团队痛失先机，士气受挫。", effect: { rep: -8, evidence: -3 } }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 2, title: "药物设计", role: "计算药物设计专家", face: "🧪",
+    intro: "靶点确定后，项目进入分子设计阶段。你调任药物设计团队负责人，桌上是靶蛋白的冷冻电镜结构，以及一台新采购的超算集群的访问权限。团队需要从上万个候选分子中，设计出兼具活性、选择性与口服吸收的小分子。",
+    caseNote: "真实案例：HIV 蛋白酶抑制剂沙奎那韦正是基于酶晶体结构『量身设计』的代表，拉开了基于结构药物设计时代的序幕。",
+    events: [
+      {
+        text: "AI 模型给出了一个结合能极高的分子，但化学合成专家警告：这个分子含有极难合成的骨架，至少要八个月才能拿到样品。",
+        choices: [
+          {
+            label: "坚持 AI 最优解，等八个月合成", desc: "理论活性可能最强，但时间就是金钱，竞品不会等你", risk: "mid",
+            effect: { funds: -8, evidence: +6 },
+            flag: "aiFirst",
+            outcomes: [
+              { w: 55, ok: "ok", text: "奇迹般的分子合成成功！体外活性刷新了团队纪录，公司为此申请了核心专利。", effect: { evidence: +12, rep: +5 } },
+              { w: 45, ok: "bad", text: "八个月后样品到手，却发现溶解度极差，动物口服生物利用度不足 2%，白白浪费一个季度。", effect: { funds: -10, evidence: -5 } }
+            ]
+          },
+          {
+            label: "退而求其次，选易合成的第二梯队分子", desc: "牺牲部分活性换取速度，尽快进入动物实验", risk: "low",
+            effect: { funds: -4, evidence: +3 },
+            outcomes: [
+              { w: 75, ok: "ok", text: "三个月内两轮迭代完成，先导化合物活性达到预期区间的下限，但进度遥遥领先。", effect: { funds: +5, evidence: +5 } },
+              { w: 25, ok: "meh", text: "快速路线虽然顺利，但竞争对手的专利范围恰好卡住了你们的核心取代基，法务建议绕行设计。", effect: { funds: -5, rep: -3 } }
+            ]
+          },
+          {
+            label: "双线并行：合成两个分子", desc: "资金消耗翻倍，但鸡蛋不放在一个篮子里", risk: "low",
+            effect: { funds: -18, evidence: +8 },
+            outcomes: [
+              { w: 70, ok: "ok", text: "两条路线都有收获：易合成分子迅速推进，AI 分子也合成成功作为储备，董事会欣赏你的周全。", effect: { evidence: +10, rep: +5 } },
+              { w: 30, ok: "meh", text: "预算吃紧，财务总监开始频繁列席你的组会，提醒你『烧钱速度』问题。", effect: { funds: -8 } }
+            ]
+          }
+        ]
+      },
+      {
+        text: "药代动力学预实验显示：候选分子 A 活性强但半衰期只有 1.5 小时；分子 B 活性弱一半，但半衰期长达 12 小时。公司只够资源深度优化其中一个。",
+        choices: [
+          {
+            label: "优化 A：解决代谢快的问题", desc: "高通量活性是最大的资产，成药性可以慢慢改", risk: "high",
+            effect: { funds: -8, evidence: +5 },
+            flag: "optimizeA",
+            outcomes: [
+              { w: 50, ok: "ok", text: "你用氘代策略成功延长了半衰期到 9 小时，且活性保留！这是一个教科书级的结构改造。", effect: { evidence: +15, rep: +8 } },
+              { w: 50, ok: "meh", text: "数次改造后活性与半衰期始终跷跷板，团队只能拿到一个『勉强及格』的候选分子。", effect: { funds: -8, evidence: +2 } }
+            ]
+          },
+          {
+            label: "优化 B：把活性提上来", desc: "药代性质是硬门槛，活性短板更容易弥补", risk: "low",
+            effect: { funds: -6, evidence: +6 },
+            outcomes: [
+              { w: 70, ok: "ok", text: "基于 B 的骨架替换稳步提升活性，候选分子各项性质均衡，团队称它『六边形战士』。", effect: { evidence: +10 } },
+              { w: 30, ok: "bad", text: "B 的骨架优化陷入平台期，活性始终差临门一脚，项目评审会上气氛凝重。", effect: { funds: -5, evidence: -3 } }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 3, title: "临床前研究", role: "药理毒理科学家", face: "🐭",
+    intro: "候选分子敲定，项目进入临床前研究。你转岗领导药理毒理团队，要在动物模型中回答三个问题：有没有效、安不安全、剂量窗口在哪里。这也是 IND 申报前最密集的数据生产期。",
+    caseNote: "真实案例：沙利度胺因临床前安全性评价不足导致上万婴儿海豹肢畸形，此后各国立法强制要求系统的临床前毒理研究。",
+    events: [
+      {
+        text: "大鼠 13 周重复给药毒性实验中，高剂量组出现肝酶升高和两例心脏组织病理改变。距离计划中的 IND 申报只剩 3 个月。",
+        choices: [
+          {
+            label: "追加安全窗实验，推迟申报", desc: "查清心脏毒性的剂量关系，科学上最稳妥", risk: "low",
+            effect: { funds: -10, evidence: +8 },
+            flag: "rigorousPreclinical",
+            outcomes: [
+              { w: 80, ok: "ok", text: "追加实验证实心脏改变仅出现在人体暴露量 30 倍以上的剂量，安全窗充足。你们带着扎实的数据走向 IND。", effect: { evidence: +12, rep: +5 } },
+              { w: 20, ok: "bad", text: "复查发现安全窗只有 5 倍，监管顾问直言这样的数据很难过关，项目被迫回调剂量设计。", effect: { funds: -8, evidence: -5 } }
+            ]
+          },
+          {
+            label: "按原计划申报，在说明书中注明风险", desc: "抢时间窗口，把风险交给临床阶段和说明书管理", risk: "high",
+            effect: { funds: -3 },
+            flag: "riskyIND",
+            outcomes: [
+              { w: 45, ok: "ok", text: "监管机构接受了带风险的说明并批准进入临床，公司上下为抢到的进度欢呼。", effect: { rep: +5, prog: +0 } },
+              { w: 55, ok: "bad", text: "监管发函质疑心脏毒性数据不充分，要求补充资料，申报被退回补充，反而更慢更贵。", effect: { funds: -8, rep: -8, evidence: -3 } }
+            ]
+          }
+        ]
+      },
+      {
+        text: "动物药效实验传捷报：荷瘤小鼠生存期延长 60%。CEO 想把这条数据放进投资人路演材料里重点宣传。",
+        choices: [
+          {
+            label: "严谨宣传：注明动物数据与局限性", desc: "合规优先，长期看保护公司声誉", risk: "low",
+            effect: { rep: +5 },
+            flag: "honestPR",
+            outcomes: [
+              { w: 85, ok: "ok", text: "材料注明『临床前动物数据，人体结果尚未确定』，医药分析师称赞公司披露透明，机构关注度上升。", effect: { rep: +8, funds: +8 } },
+              { w: 15, ok: "meh", text: "投资人嫌宣传『太保守』，但你们守住了底线。", effect: { funds: +3 } }
+            ]
+          },
+          {
+            label: "大肆宣传：『生存期延长60%』登上海报", desc: "立刻吸引投资，但涉嫌夸大临床前数据", risk: "high",
+            effect: { funds: +15, rep: -8 },
+            flag: "hypePR",
+            outcomes: [
+              { w: 55, ok: "meh", text: "媒体铺天盖地报道，融资顺利到账，但业内科学家私下摇头，你们被贴上了『会营销』的标签。", effect: { funds: +10, rep: -5 } },
+              { w: 45, ok: "bad", text: "证券监管问询函随之而来，要求说明宣传依据，股价坐上过山车，公关部彻夜未眠。", effect: { funds: -10, rep: -15 } }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 4, title: "IND 申报", role: "注册事务专员", face: "📄",
+    intro: "临床前研究收官，你转任注册事务专员，牵头整理超过八千页的 IND 申报资料。监管审评一旦递交，未来三十天的每一通电话都可能决定项目的生死。",
+    caseNote: "真实案例：美国 FDA 对 IND 实行 30 天安全审评制，期间未叫停即视为可开展临床试验，这一制度被全球广泛借鉴。",
+    events: [
+      {
+        text: "资料整理中发现临床前实验记录有一处批次记录笔误（同一批样品被写成两个批号）。递交在即，怎么办？",
+        choices: [
+          {
+            label: "全面核查并递交勘误说明", desc: "透明处理，虽会拖延一周，但杜绝隐患", risk: "low",
+            effect: { funds: -3, evidence: +5 },
+            flag: "cleanFiling",
+            outcomes: [
+              { w: 85, ok: "ok", text: "核查确认仅为记录笔误，产品质量无影响。规范的勘误反而赢得了审评员的信任。", effect: { evidence: +8, rep: +5 } },
+              { w: 15, ok: "meh", text: "核查中发现还有两处小瑕疵，一并修正后准时递交，虚惊一场。", effect: { funds: -3 } }
+            ]
+          },
+          {
+            label: "按原稿递交，赌审评员不细查", desc: "省时省力，但赌注是公司的诚信记录", risk: "high",
+            effect: {},
+            flag: "sloppyFiling",
+            outcomes: [
+              { w: 60, ok: "ok", text: "侥幸过关，审评意见未提及批次问题，项目按期进入临床准备。", effect: {} },
+              { w: 40, ok: "bad", text: "审评员发现了批号矛盾，发出发补通知并特别标注『数据完整性缺陷』——这四个字会跟随公司很久。", effect: { funds: -8, rep: -12 } }
+            ]
+          }
+        ]
+      },
+      {
+        text: "监管机构对首剂人体剂量提出疑问：你们的『未见毒性反应剂量』外推依据是什么？需要快速书面答复。",
+        choices: [
+          {
+            label: "按国际通行『最高安全剂量的1/10』保守答复", desc: "剂量小、进针人数少，试验慢但安全", risk: "low",
+            effect: { evidence: +5 },
+            flag: "conservativeDose",
+            outcomes: [
+              { w: 85, ok: "ok", text: "保守方案获得认可，I 期临床方案顺利通过，审评沟通记录显示监管态度积极。", effect: { evidence: +8, rep: +3 } },
+              { w: 15, ok: "meh", text: "方案获批，但竞争对手几乎同时获批了更高剂量的方案，你们在速度上吃了亏。", effect: { rep: -3 } }
+            ]
+          },
+          {
+            label: "引用药效数据据理力争更高起始剂量", desc: "激进但理论上能更快看到药效信号", risk: "high",
+            effect: { funds: -5 },
+            flag: "aggressiveDose",
+            outcomes: [
+              { w: 50, ok: "ok", text: "监管被你们详实的暴露量-毒性模型说服，批准了较高的起始剂量，I 期可以更快爬坡。", effect: { evidence: +10, rep: +5 } },
+              { w: 50, ok: "bad", text: "监管驳回并要求重新论证，沟通会开了三轮，项目组疲惫不堪。", effect: { funds: -8, rep: -5 } }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 5, title: "I 期临床试验", role: "临床研究医生", face: "💉",
+    intro: "IND 获批！你转任临床研究医生，负责在健康志愿者中进行的首次人体试验（FIH）。研究者在医院病房里看着第一位受试者签下知情同意书——人类第一次吞下你们设计的分子。",
+    caseNote: "真实案例：2006 年英国 TGN1412 试验中 6 名健康志愿者在首剂后发生细胞因子风暴全身衰竭，直接催生了首次人体试验的『微剂量递增』国际规范。",
+    events: [
+      {
+        text: "剂量爬坡进行到第 4 组，两名受试者出现一过性转氨酶升高（约为正常上限 2 倍），无人有症状。安全性监查委员会等待你的建议。",
+        choices: [
+          {
+            label: "暂停爬坡，全面复查并加做肝功能监测", desc: "保守处理，时间成本高但受试者安全第一", risk: "low",
+            effect: { funds: -8, evidence: +6, rep: +5 },
+            flag: "safetyFirst",
+            outcomes: [
+              { w: 80, ok: "ok", text: "复查显示转氨酶自行回落，判断为可逆的一过性改变。你的谨慎赢得了伦理委员会和受试者的双重信任。", effect: { evidence: +10, rep: +8 } },
+              { w: 20, ok: "meh", text: "暂停三周后重启，错过了一整月的入组窗口，竞品提前发布了 I 期数据。", effect: { funds: -5, rep: -3 } }
+            ]
+          },
+          {
+            label: "按方案继续爬坡，加强监测不中断", desc: "判断为无临床意义的变化，保住进度", risk: "high",
+            effect: { funds: -2 },
+            flag: "speedClimb",
+            outcomes: [
+              { w: 60, ok: "ok", text: "后续组别的受试者指标全部正常，判断正确，爬坡如期完成，团队弹冠相庆。", effect: { evidence: +8 } },
+              { w: 40, ok: "bad", text: "第 6 组一名受试者转氨酶升到 5 倍并出现乏力症状，试验被强制叫停，监管要求全面整改方案。", effect: { funds: -15, rep: -15, evidence: -8 } }
+            ]
+          }
+        ]
+      },
+      {
+        text: "药效探索指标显示：最高剂量组有一项次要终点出现积极信号，但样本太小，统计上不足为凭。投资人会议在即，怎么讲这个故事？",
+        choices: [
+          {
+            label: "只讲安全性达成，不提药效信号", desc: "最严谨，但故事平淡，融资可能遇冷", risk: "low",
+            effect: { rep: +5 },
+            outcomes: [
+              { w: 80, ok: "ok", text: "『所有剂量组安全性良好』本身就是一个漂亮的 I 期结论，专业投资人反而认可你们不讲故事讲数据。", effect: { funds: +10, rep: +5 } },
+              { w: 20, ok: "meh", text: "一位激进的基金撤出了意向，但整体融资在理性投资者中完成。", effect: { funds: +3 } }
+            ]
+          },
+          {
+            label: "谨慎提示药效信号，注明未达统计显著", desc: "在严谨与故事之间走钢丝", risk: "mid",
+            effect: { funds: +5 },
+            flag: "balancedStory",
+            outcomes: [
+              { w: 70, ok: "ok", text: "『值得在 II 期验证的早期信号』——这句克制的话吸引了战略投资人，融资额超预期。", effect: { funds: +15, rep: +3 } },
+              { w: 30, ok: "meh", text: "媒体标题变成了『新药 showing 疗效』，你们花了大力气澄清，但也确实融到了钱。", effect: { funds: +8, rep: -5 } }
+            ]
+          },
+          {
+            label: "高调宣布『疗效趋势明确』", desc: "融资故事最动听，但数据根本撑不住", risk: "high",
+            effect: { funds: +12, rep: -5 },
+            flag: "hypeStory",
+            outcomes: [
+              { w: 45, ok: "meh", text: "融资额创公司纪录，但业内论坛已有人贴出你们的数据表逐条质疑。", effect: { funds: +15, rep: -8 } },
+              { w: 55, ok: "bad", text: "医药自媒体起底原始数据，『夸大宣传』话题冲上行业头条，多家机构要求退出的对话同时打响。", effect: { funds: -10, rep: -18 } }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 6, title: "II 期临床试验", role: "临床科学家", face: "🩺",
+    intro: "I 期顺利收官，分子进入患者体内的时刻到了。你转任临床科学家，设计 II 期试验：这将是药物第一次面对真正的目标患者，也是『概念验证』的关键一役——它要么证明机制在人体成立，要么宣判项目死刑。",
+    caseNote: "真实案例：阿尔茨海默病药物领域约 97% 的临床项目止步于此阶段及之后，II 期被称为新药的『死亡之谷』。",
+    events: [
+      {
+        text: "IIa 期中期分析：试验组主要终点改善 18%（p=0.04，刚好显著），但安慰剂组的应答率比文献高出一截。下一步怎么走？",
+        choices: [
+          {
+            label: "按方案完成全部入组后再下结论", desc: "尊重统计学预设，避免被中期数据带偏", risk: "low",
+            effect: { funds: -10, evidence: +8 },
+            flag: "trustStats",
+            outcomes: [
+              { w: 70, ok: "ok", text: "最终数据守住显著性与安全性，机制在人体得到确认，II 期概念验证成功！庆功会上有人哭了。", effect: { evidence: +15, rep: +8 } },
+              { w: 30, ok: "bad", text: "后半程效应量缩水，最终 p=0.11——『差点成功』是最残忍的四个字，团队陷入长考。", effect: { funds: -8, evidence: -5, rep: -3 } }
+            ]
+          },
+          {
+            label: "借势扩组：追加 200 例开展 IIb 剂量确证", desc: "多花一大笔钱，但为 III 期买到更牢的剂量依据", risk: "mid",
+            effect: { funds: -20, evidence: +10 },
+            flag: "bigPhase2",
+            outcomes: [
+              { w: 70, ok: "ok", text: "IIb 明确了最佳剂量组，效应量稳定。III 期方案设计时，你和团队感到前所未有的踏实。", effect: { evidence: +15, rep: +5 } },
+              { w: 30, ok: "meh", text: "追加入组遇到患者招募荒，进度落后三个月，CRO 的催款单雪片般飞来。", effect: { funds: -10 } }
+            ]
+          },
+          {
+            label: "立刻叫停，凭现有数据推进 III 期", desc: "省时间省钱，但 III 期方案建立流沙之上", risk: "high",
+            effect: { funds: +10, rep: -5 },
+            flag: "skipConfirm",
+            outcomes: [
+              { w: 40, ok: "ok", text: "你赌赢了时间窗口，监管在沟通会上没有反对你们的 III 期设计，项目全速前进。", effect: { rep: +5 } },
+              { w: 60, ok: "bad", text: "监管明确表示现有数据不足以支撑 III 期剂量选择，要求补充研究，之前的『省』变成了双倍的『费』。", effect: { funds: -12, rep: -10, evidence: -5 } }
+            ]
+          }
+        ]
+      },
+      {
+        text: "试验同时入组了一位病情复杂的老年患者，研究者判断用药可能利大于弊，但严格的入排标准本应排除他。研究者办公室的电话打给了你。",
+        choices: [
+          {
+            label: "严格按入排标准处理，不予入组", desc: "数据干净、合规，但显得冰冷", risk: "low",
+            effect: { evidence: +5 },
+            flag: "strictProtocol",
+            outcomes: [
+              { w: 85, ok: "ok", text: "数据集的纯净度保住了，监查报告对你们中心的依从性评价全优。", effect: { evidence: +8, rep: +3 } },
+              { w: 15, ok: "meh", text: "患者的儿子在病友论坛发帖质疑试验『冷酷』，你们花时间做了回复与安抚。", effect: { rep: -3 } }
+            ]
+          },
+          {
+            label: "申请方案偏离，人文关怀优先个案", desc: "可能污染数据，也可能赢得人心与真实世界证据", risk: "high",
+            effect: { funds: -5, rep: +8 },
+            flag: "compassionateCase",
+            outcomes: [
+              { w: 55, ok: "ok", text: "伦理委员会批准了个案入组，患者用药后病情稳定，家属的感谢信被当地媒体报道，公司口碑爆棚。", effect: { rep: +12, evidence: +3 } },
+              { w: 45, ok: "bad", text: "该患者数据在统计分析中被剔除，而监管在核查中把『入排执行不严』记为发现项。", effect: { rep: -8, evidence: -5, funds: -5 } }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 7, title: "III 期临床试验", role: "医学监查员", face: "📊",
+    intro: "全公司最大的赌注押在 III 期：全球 24 个国家、120 个中心、预计入组 1,400 名患者，耗时 30 个月，烧掉公司大半现金。你转任医学监查员，负责在漫长试验中守护数据质量与受试者安全。",
+    caseNote: "真实案例：辉瑞动脉粥样硬化药 torcetrapib 的 III 期显示死亡率反而升高而提前终止，约 8 亿美元投入一夜归零；而 K 药（帕博利珠单抗）则凭 III 期胜势改写肺癌治疗格局。",
+    events: [
+      {
+        text: "试验进行到第 14 个月，独立数据监查委员会（DMC）通报：试验组肺部感染不良事件略高于对照组，尚无人死亡。是否要调整？",
+        choices: [
+          {
+            label: "信任 DMC，按方案继续试验", desc: "差异未达预设的停止边界，贸然停下可能毁掉试验", risk: "mid",
+            effect: { funds: -5 },
+            flag: "trustDMC",
+            outcomes: [
+              { w: 70, ok: "ok", text: "后续数据未再恶化，最终感染事件被判定与药物『可能无关』，试验完整走完，数据质量优秀。", effect: { evidence: +12, rep: +5 } },
+              { w: 30, ok: "bad", text: "第 20 个月出现一例感染相关死亡，试验被提前叫停审查，万幸最终结论仍是『风险可控』，但代价惨重。", effect: { funds: -15, rep: -10, evidence: -5 } }
+            ]
+          },
+          {
+            label: "主动增加感染监测与预防性抗生素指南", desc: "受试者保护优先，额外成本可控", risk: "low",
+            effect: { funds: -8, evidence: +5, rep: +5 },
+            flag: "protectiveMeasures",
+            outcomes: [
+              { w: 80, ok: "ok", text: "干预后感染率回落，DMC 在年度报告中特别表扬了申办方的责任心，这份报告将成为申报的加分项。", effect: { evidence: +10, rep: +8 } },
+              { w: 20, ok: "meh", text: "指南让部分中心操作负担加重，入组速度一度放缓。", effect: { funds: -5 } }
+            ]
+          },
+          {
+            label: "立即揭盲自查，确认事件分布", desc: "最快解惑，但揭盲操作不当可能污染整个试验", risk: "high",
+            effect: {},
+            outcomes: [
+              { w: 50, ok: "ok", text: "在独立的非盲统计团队协助下完成火线核查，确认分布无临床意义，试验毫发无损地继续。", effect: { evidence: +8 } },
+              { w: 50, ok: "bad", text: "紧急揭盲流程存在瑕疵，独立监查认定可能引入偏倚，你们被迫在两个中心冻结数据。", effect: { funds: -10, rep: -8, evidence: -8 } }
+            ]
+          }
+        ]
+      },
+      {
+        text: "入组进入最后冲刺，还差 120 例。此时一家竞争对手宣布同类药物 III 期成功、股价暴涨，而你们的 CRO 通知：入组每拖延一个月多烧 300 万。",
+        choices: [
+          {
+            label: "增加预算扩大宣传，全速招募", desc: "烧钱换时间，抢占先发身位", risk: "mid",
+            effect: { funds: -18, evidence: +5 },
+            flag: "rushedEnroll",
+            outcomes: [
+              { w: 65, ok: "ok", text: "补足入组还提前两周封板，你们抢在对手前完成了递交准备，董事会连夜发来贺电。", effect: { evidence: +8, rep: +5 } },
+              { w: 35, ok: "meh", text: "冲刺招募让后入组患者随访时间偏短，数据审读时留下一丝隐忧。", effect: { funds: -8, evidence: -3 } }
+            ]
+          },
+          {
+            label: "按部就班，宁可多花三个月不牺牲质量", desc: "数据质量优先，接受时间损失", risk: "low",
+            effect: { funds: -8, evidence: +8 },
+            flag: "patientEnroll",
+            outcomes: [
+              { w: 85, ok: "ok", text: "最终数据库锁定时，质疑率与数据疑问率为全项目最低，统计师说这是他见过最干净的数据集之一。", effect: { evidence: +12, rep: +5 } },
+              { w: 15, ok: "meh", text: "延期入组的消息让投资人对项目进度产生焦虑，你花了两轮电话会安抚。", effect: { rep: -5 } }
+            ]
+          },
+          {
+            label: "砍掉边缘中心，只保留头部中心入组", desc: "省钱但牺牲样本多样性，外推性受损", risk: "mid",
+            effect: { funds: +8, evidence: -5 },
+            flag: "narrowCenters",
+            outcomes: [
+              { w: 55, ok: "ok", text: "头部中心的数据质量极高，试验如期完成，只是人群多样性变得单薄。", effect: { rep: +3 } },
+              { w: 45, ok: "bad", text: "监管在审评时质疑人群代表性不足，要求补充亚洲区域数据，递交时间表被打乱。", effect: { funds: -10, rep: -8, evidence: -5 } }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 8, title: "新药上市申请", role: "注册总监", face: "📝",
+    intro: "III 期达到主要终点！你升任注册总监，领衔新药上市申请（NDA/BLA）。数百卷申报资料、一场决定成败的专家咨询委员会（AdComm）公开会议，以及全球多国申报的先后次序，都将由你安排。",
+    caseNote: "真实案例：2022 年阿尔茨海默病药物 aducanumab 获加速批准却因证据争议引发 AdComm 委员集体辞职风波，成为监管决策史上最具争议的一幕。",
+    events: [
+      {
+        text: "FDA 提出附加条件：要求补充一项肝脏安全性专职监查计划，否则只能授予『加速批准』而非『完全批准』。加速批准能上市快一年，但附带确证试验义务。",
+        choices: [
+          {
+            label: "接受加速批准，上市快一年", desc: "现金流与患者可及性立竿见影，但要背确证试验的紧箍咒", risk: "mid",
+            effect: { funds: -10, rep: +5 },
+            flag: "accelerated",
+            outcomes: [
+              { w: 70, ok: "ok", text: "药物提前 11 个月惠及患者，销售团队抢下了宝贵的市场空窗期。", effect: { funds: +15, rep: +8 } },
+              { w: 30, ok: "meh", text: "上市后确证试验的成本像达摩克利斯之剑悬在预算表上，财务总监夜不能寐。", effect: { funds: -10 } }
+            ]
+          },
+          {
+            label: "补充数据争取完全批准，推迟上市", desc: "标签更漂亮、定价更硬气，但患者等得起吗？", risk: "mid",
+            effect: { funds: -15, evidence: +8 },
+            flag: "fullApproval",
+            outcomes: [
+              { w: 70, ok: "ok", text: "补充数据赢得完全批准，医保谈判时你们凭完整证据链守住了理想价格。", effect: { funds: +10, rep: +10 } },
+              { w: 30, ok: "bad", text: "补充试验数据平平，最终仍只拿到加速批准——推迟的一年和成本都白费了。", effect: { funds: -15, rep: -8 } }
+            ]
+          }
+        ]
+      },
+      {
+        text: "AdComm 专家会前，一位极具影响力的外部专家公开发声：质疑你们的主要终点『临床意义有限』。记者会已在筹办，会议室气氛凝重。",
+        choices: [
+          {
+            label: "正面迎战：公开全部数据与效应量解读", desc: "透明是唯一的防御，但暴露了所有数据细节", risk: "high",
+            effect: { funds: -5 },
+            flag: "openDebate",
+            outcomes: [
+              { w: 65, ok: "ok", text: "数据经得起放大镜检验，AdComm 以 12:3 建议批准，你的团队在会议直播中赢得满堂彩。", effect: { evidence: +12, rep: +12 } },
+              { w: 35, ok: "meh", text: "会前公开数据让对手药企的律师团提前备好了质询弹药，会议开得异常艰难，所幸有惊无险。", effect: { rep: +3, funds: -5 } }
+            ]
+          },
+          {
+            label: "低调沟通：逐一拜访关键专家做学术说明", desc: "传统艺能，面子里子兼顾，但费时费力", risk: "low",
+            effect: { funds: -8, rep: +5 },
+            outcomes: [
+              { w: 80, ok: "ok", text: "多数专家在会上采取了中立偏积极立场，投票顺利通过，你们『教科书式』的专家沟通被同行奉为范本。", effect: { evidence: +8, rep: +8 } },
+              { w: 20, ok: "bad", text: "被媒体挖出『密集拜会』的时间线，解读为游说攻势，公关部紧急灭火。", effect: { rep: -10 } }
+            ]
+          },
+          {
+            label: "冷处理：不回应，让数据自己说话", desc: "零成本，但舆论场的空白会被质疑者填满", risk: "high",
+            effect: {},
+            flag: "silentStrategy",
+            outcomes: [
+              { w: 40, ok: "ok", text: "热度自然消退，会议聚焦数据本身，你们的沉默反而显得从容。", effect: {} },
+              { w: 60, ok: "bad", text: "质疑声持续发酵两周，AdComm 会场里近半提问都围绕这场风波，投票仅涉险通过。", effect: { rep: -10, evidence: -5 } }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 9, title: "生产商业化", role: "生产与商业化负责人", face: "🏭",
+    intro: "获批上市！你转任生产与商业化负责人，面前是两座大山：如何在三个月内生产出满足全球供应的高质量药品，以及如何定出一个既能回本又被支付方接受的价格。",
+    caseNote: "真实案例：GLP-1 减重药物长期供不应求，诺和诺德与礼来均因产能瓶颈错失数十亿美元销售额——产能即市场份额。",
+    events: [
+      {
+        text: "产能规划会议：市场需求预测是产能的 3 倍。是自建工厂、委托 CMO，还是双轨并行？",
+        choices: [
+          {
+            label: "自建 GMP 工厂", desc: "长期成本最低、质量完全可控，但投产要两年", risk: "mid",
+            effect: { funds: -25, rep: +5 },
+            flag: "ownFactory",
+            outcomes: [
+              { w: 70, ok: "ok", text: "新工厂提前四个月通过 GMP 认证，产能爬坡顺利，董事会称这是公司十年最重要的资产投资。", effect: { funds: +20, rep: +10 } },
+              { w: 30, ok: "bad", text: "土建延期与设备调试反复，首批商业化批次的放行一再推迟，销售团队在市场里干着急。", effect: { funds: -10, rep: -10 } }
+            ]
+          },
+          {
+            label: "全部委托 CMO 生产", desc: "轻资产快速起量，但供应链命脉握在别人手里", risk: "mid",
+            effect: { funds: -8, evidence: +3 },
+            flag: "cmoOnly",
+            outcomes: [
+              { w: 65, ok: "ok", text: "CMO 三条产线满负荷运转，首批产品如期铺向市场，轻资产策略大获成功。", effect: { funds: +12, rep: +5 } },
+              { w: 35, ok: "bad", text: "CMO 同时接下另一巨头的大单，你们的排产被挤压，交货延迟引发药房断货报道。", effect: { funds: -8, rep: -12 } }
+            ]
+          },
+          {
+            label: "双轨并行：CMO 救急 + 自建打底", desc: "最稳妥也最烧钱，董事会要问你三次", risk: "low",
+            effect: { funds: -20, evidence: +5, rep: +8 },
+            outcomes: [
+              { w: 80, ok: "ok", text: "CMO 顶住上市初期的需求洪峰，自建产能无缝衔接，供应链韧性成为招股书里的亮点。", effect: { funds: +15, rep: +12 } },
+              { w: 20, ok: "meh", text: "两条线的质量体系对齐花了不少工夫，成本超支但供应无忧。", effect: { funds: -5 } }
+            ]
+          }
+        ]
+      },
+      {
+        text: "定价委员会提出三套方案：高价撇脂（迅速回收研发成本）、中价渗透（快速抢占份额）、低价入医保（以量取胜）。",
+        choices: [
+          {
+            label: "高价撇脂定价", desc: "投资人都爱听，但可及性争议随时可能引爆", risk: "high",
+            effect: { funds: +25, rep: -8 },
+            flag: "priceHigh",
+            outcomes: [
+              { w: 55, ok: "ok", text: "首年销售额打破公司纪录，财务报表璀璨，投资者关系部一片祥和。", effect: { funds: +15 } },
+              { w: 45, ok: "bad", text: "『天价救命药』的报道登上热搜，患者权益组织在总部楼下拉起横幅，谈判降价压力随之而来。", effect: { funds: -10, rep: -15 } }
+            ]
+          },
+          {
+            label: "中价渗透定价", desc: "平衡之选，份额与利润两头兼顾", risk: "low",
+            effect: { funds: +12, rep: +3 },
+            flag: "priceMid",
+            outcomes: [
+              { w: 80, ok: "ok", text: "定价被市场评价为『诚意与商业的平衡』，处方量爬坡曲线陡峭上扬。", effect: { funds: +15, rep: +8 } },
+              { w: 20, ok: "meh", text: "竞争对手突然宣布慈善赠药计划，你们的中间价反而显得尴尬。", effect: { rep: -3 } }
+            ]
+          },
+          {
+            label: "低价进入国家医保目录", desc: "以量换价，患者可及性最高，但利润薄如刀片", risk: "mid",
+            effect: { funds: -5, rep: +12 },
+            flag: "priceLow",
+            outcomes: [
+              { w: 70, ok: "ok", text: "医保放量超出预期，销量让薄利变成了厚账，公司登上了『负责任药企』榜单。", effect: { funds: +12, rep: +10 } },
+              { w: 30, ok: "meh", text: "降价后毛利承压，商业化的每一步都要精打细算，团队戏称自己是『良心药企,破产进行时』。", effect: { funds: -5 } }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 10, title: "上市后药物警戒", role: "药物警戒负责人", face: "🚨",
+    intro: "药物已进入千家万户，你转任公司药物警戒（PV）负责人。数万名真实世界患者正在用药，任何一份不良事件报告都可能改写这个产品的命运。你的每一个决定，都关系着患者安全与公司存亡。",
+    caseNote: "真实案例：默沙东在心血管安全信号争议后于 2004 年全球撤回抗炎药万络（Vioxx），并支付巨额和解金——此案永久改变了全球药物警戒与 FDA 监管体系。",
+    events: [
+      {
+        text: "上市后第 8 个月，自发报告数据库出现 12 例罕见 but 一致的严重肝损伤报告，全部集中在老年患者。信号评分已达到需『重点评估』级别。",
+        choices: [
+          {
+            label: "立即启动专项信号评估，同步通报监管", desc: "最透明最快，但消息一旦走漏会引起市场恐慌", risk: "low",
+            effect: { funds: -10, evidence: +8, rep: +5 },
+            flag: "transparentPV",
+            outcomes: [
+              { w: 70, ok: "ok", text: "评估确认风险集中于超说明书用药的老年人群，说明书的修改方案被监管顺利接受，你们的透明处理被行业白皮书引用为最佳实践。", effect: { evidence: +12, rep: +10 } },
+              { w: 30, ok: "bad", text: "主动通报引发媒体猜测，股价短期下挫，董事会质问『为什么不先内部评估清楚』。", effect: { rep: -5, funds: -5 } }
+            ]
+          },
+          {
+            label: "先内部收集 3 个月数据再决定是否上报", desc: "等更完整的证据，但监管时限与伦理都在倒计时", risk: "high",
+            effect: {},
+            flag: "delayedPV",
+            outcomes: [
+              { w: 35, ok: "ok", text: "三个月后证据显示肝损伤与药物无关，多为混杂因素，虚惊一场，你们还积累了一份漂亮的观察数据。", effect: { evidence: +8 } },
+              { w: 65, ok: "bad", text: "监管例行的 PV 审查发现了未按期评估的信号，开出『重大发现』通知单，负责人被约谈，公司 PV 体系被要求全面整改。", effect: { funds: -15, rep: -20 } }
+            ]
+          },
+          {
+            label: "先更新说明书警示，同时推进评估", desc: "风险沟通先行，评估随后跟上", risk: "mid",
+            effect: { funds: -6, rep: +3 },
+            outcomes: [
+              { w: 75, ok: "ok", text: "警示发布后老年患者处方结构优化，肝损伤报告数下降，监管在沟通会上称赞这一『教科书式风险管理』。", effect: { evidence: +10, rep: +8 } },
+              { w: 25, ok: "meh", text: "说明书变更触发大规模处方重审，医学联络部的电话被打爆，但数据证明你们做对了。", effect: { funds: -4 } }
+            ]
+          }
+        ]
+      },
+      {
+        text: "一年一度的产品高峰会：销售团队希望放宽适应症外用药（off-label）的学术推广边界，把销量再推高 40%。",
+        choices: [
+          {
+            label: "坚决拒绝超适应症推广", desc: "合规红线就是红线，哪怕短期少赚", risk: "low",
+            effect: { rep: +8 },
+            flag: "refuseOffLabel",
+            outcomes: [
+              { w: 85, ok: "ok", text: "你的决定在随后的行业整顿中让公司毫发无伤，多家竞争对手因违规推广被重罚，市场份额反而流向了你们。", effect: { rep: +12, funds: +10 } },
+              { w: 15, ok: "meh", text: "销售总裁在董事会上拍了桌子，但你顶住了。", effect: { rep: +3 } }
+            ]
+          },
+          {
+            label: "打擦边球：资助真实世界研究但不做推广话术", desc: "灰色地带的优雅走位，资金与声誉成本中等", risk: "mid",
+            effect: { funds: -8, evidence: +5 },
+            flag: "grayZone",
+            outcomes: [
+              { w: 70, ok: "ok", text: "真实世界研究产出了高质量数据，反而拓展了新的适应症证据，一石二鸟。", effect: { evidence: +10, funds: +8, rep: +3 } },
+              { w: 30, ok: "bad", text: "媒体把『资助研究』与『推广』画上等号，监管发出问询函，法务部度过了一个不眠之夜。", effect: { funds: -8, rep: -10 } }
+            ]
+          },
+          {
+            label: "默许销售团队灵活操作", desc: "销量起飞最快，法律风险全部后置", risk: "high",
+            effect: { funds: +20, rep: -8 },
+            flag: "allowOffLabel",
+            outcomes: [
+              { w: 35, ok: "meh", text: "季度销售额飙升，庆功宴上你却隐约不安——报表上的每一分钱都可能是未来的和解金。", effect: { funds: +12, rep: -5 } },
+              { w: 65, ok: "bad", text: "内部吹哨人邮件直抵监管，调查、罚款、集体诉讼接踵而至，公司品牌一夜之间从明星变成反面教材。", effect: { funds: -25, rep: -25 } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+];
+
+/* ---------- 数据：结局 ---------- */
+const ENDINGS = [
+  {
+    min: 9999,
+    title: "传奇药企教父",
+    face: "👑",
+    text: "你以近乎完美的表现带领药物走完了从靶点到患者的全旅程。这款药物不仅改写了治疗指南，你倡导的严谨、透明与患者优先的文化，也成为整个行业的标杆。多年以后，当年轻的研究员入职时，培训第一课讲的就是『这座大楼里的一切，都始于你在第一关卡做出的那个选择』。"
+  },
+  {
+    min: 9998,
+    title: "英雄式的胜利",
+    face: "🏆",
+    text: "药物成功上市并守护了无数患者。旅途中你有过妥协、有过险胜，也有几次惊心动魄的止损，但你最终把科学证据与商业现实调和到了最佳平衡点。庆祝会上，你举杯说的第一句话是：『敬那些在实验室里熬过的夜。』"
+  },
+  {
+    min: 9997,
+    title: "平凡但值得",
+    face: "🌿",
+    text: "药物获批上市，销量不算惊艳，但它安静地服务于需要它的患者。你的职业生涯没有聚光灯，却有问心无愧。多年后你退休那天，收到了一位患者家属寄来的手写信——这是任何一种成功都换不来的东西。"
+  },
+  {
+    min: 9996,
+    title: "坎坷的收官",
+    face: "🌫️",
+    text: "药物磕磕绊绊地走完了全程，上市后却接连遭遇安全信号与市场质疑。公司付出了沉重代价才稳住局面。你常常在深夜复盘：如果当年那一关选择了另一条路……但新药研发的历史，本来就是要靠一代代人的教训写成的。"
+  }
+];
+
+const FAIL_ENDINGS = {
+  funds: { face: "💸", title: "资金链断裂", text: "资金耗尽，项目在半途黯然终止。实验室的灯一盏盏熄灭，团队各奔东西。但这段失败的经验太珍贵了——三年后，你带着这套完整的教训重新回到牌桌，这一次，你不会再犯同样的错。（提示：平衡资金消耗，适度选择能赚钱的选项）" },
+  rep: { face: "📰", title: "信誉崩塌", text: "丑闻与质疑压垮了公司的公信力，合作方终止授权，监管发出最严厉的警示信，项目在众叛亲离中落幕。你终于明白：在医药行业，声誉不是指标，它是氧气。（提示：不要为了短期利益透支声誉）" },
+  evidence: { face: "🧫", title: "科学根基崩塌", text: "关键实验一再无法重复，科学证据跌入谷底，没有监管机构愿意为站不住脚的数据继续放行。项目在一场狼狈的评审会上被正式终止。科学是唯一的裁判，而它从不接受侥幸。（提示：牺牲科学证据的捷径终会反噬）" }
+};
+
+/* ---------- 状态 ---------- */
+const SAVE_KEY = "pharmaQuestSave_v1";
+let S = null; // { metrics, flags, level, eventIdx, done }
+
+function defaultState() {
+  return {
+    metrics: { funds: 80, evidence: 50, rep: 60, prog: 0 },
+    flags: {},
+    level: 0, eventIdx: 0,
+    levelDone: {}, // id -> true
+    finished: false
+  };
+}
+
+/* ---------- 存档 ---------- */
+function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s || typeof s !== "object" || !s.metrics) return null;
+    return s;
+  } catch (e) { return null; }
+}
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+/* ---------- 工具 ---------- */
+const $ = (id) => document.getElementById(id);
+const METRIC_META = {
+  funds: { name: "资金", icon: "💰" },
+  evidence: { name: "科学证据", icon: "🔬" },
+  rep: { name: "企业声誉", icon: "⭐" },
+  prog: { name: "研发进度", icon: "📈" }
+};
+const BAR_COLORS = { funds: "#f59e0b", evidence: "#3b82f6", rep: "#a855f7", prog: "#22c55e" };
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function clampMetric(v, key) {
+  return key === "funds" ? clamp(v, -50, 150) : clamp(v, 0, 100);
+}
+
+function applyEffect(effect) {
+  if (!effect) return 0;
+  let changed = 0;
+  for (const k of Object.keys(effect)) {
+    const before = S.metrics[k];
+    S.metrics[k] = clampMetric(before + effect[k], k);
+    if (before !== S.metrics[k]) {
+      changed++;
+      const el = $("stat" + k.charAt(0).toUpperCase() + k.slice(1));
+      if (el) {
+        el.classList.remove("bump");
+        void el.offsetWidth;
+        el.classList.add("bump");
+        setTimeout(() => el.classList.remove("bump"), 400);
+      }
+    }
+  }
+  renderHud();
+  return changed;
+}
+
+function fxLabel(key, val) {
+  const m = METRIC_META[key];
+  return (val >= 0 ? "＋" : "－") + m.name + " " + Math.abs(val);
+}
+
+function renderHud() {
+  for (const k of ["funds", "evidence", "rep", "prog"]) {
+    const v = S.metrics[k];
+    const el = $("v" + k.charAt(0).toUpperCase() + k.slice(1));
+    const bar = $("b" + k.charAt(0).toUpperCase() + k.slice(1));
+    if (el) {
+      el.textContent = v;
+      el.classList.toggle("bad", v <= 20);
+      el.classList.toggle("good", v >= 80);
+    }
+    if (bar) bar.style.width = clamp(v, 0, 100) + "%";
+  }
+  $("progressChip").textContent = S.finished ? "旅程完成" : "第 " + (S.level + 1) + " / 10 阶段";
+}
+
+/* ---------- 屏幕切换 ---------- */
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+  $(name).classList.add("active");
+  $("hud").classList.toggle("show", name !== "homeScreen");
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 模态 ---------- */
+function showModal(title, bodyHtml, buttons) {
+  const box = $("modalBox");
+  box.innerHTML = "<h3>" + title + "</h3><div>" + bodyHtml + "</div>";
+  const acts = document.createElement("div");
+  acts.className = "modal-actions";
+  buttons.forEach((b) => {
+    const btn = document.createElement("button");
+    btn.className = "btn " + (b.style || "ghost");
+    btn.textContent = b.label;
+    btn.addEventListener("click", () => { closeModal(); if (b.onClick) b.onClick(); });
+    acts.appendChild(btn);
+  });
+  box.appendChild(acts);
+  $("modalOverlay").classList.add("show");
+}
+function closeModal() { $("modalOverlay").classList.remove("show"); }
+
+/* ---------- 首页 ---------- */
+function renderHome() {
+  const chars = LEVELS.map((l) =>
+    '<div class="mini-char"><div class="face">' + l.face + '</div><div class="nm">' + l.title + '</div></div>'
+  ).join("");
+  $("heroChars").innerHTML = chars;
+  $("btnContinue").style.display = loadGame() ? "" : "none";
+}
+
+/* ---------- 关卡地图 ---------- */
+function renderMap() {
+  const path = $("levelPath");
+  path.innerHTML = "";
+  LEVELS.forEach((lv, i) => {
+    const done = S.levelDone[lv.id];
+    const unlocked = i <= S.level || done;
+    const node = document.createElement("button");
+    node.className = "level-node" + (unlocked ? "" : " locked") + (done ? " done" : "");
+    node.innerHTML =
+      '<div class="node-face">' + (done ? "✅" : lv.face) + '</div>' +
+      '<div class="node-info">' +
+        '<div class="node-title">第' + i + 1 + '关 · ' + lv.title + '</div>' +
+        '<div class="node-role">' + lv.role + '</div>' +
+      '</div>' +
+      '<div class="node-status">' + (done ? "🏁" : unlocked ? "▶️" : "🔒") + '</div>';
+    if (unlocked) node.addEventListener("click", () => { S.level = i; S.eventIdx = 0; startLevel(); });
+    else node.addEventListener("click", () => toast("🔒 先完成前面的关卡才能解锁这一阶段"));
+    path.appendChild(node);
+  });
+}
+
+/* ---------- 关卡流程 ---------- */
+function currentLevel() { return LEVELS[S.level]; }
+
+function startLevel() {
+  showScreen("gameScreen");
+  renderHud();
+  const lv = currentLevel();
+  const c = $("gameContainer");
+  c.innerHTML =
+    '<div class="stage-banner">' +
+      '<div class="face">' + lv.face + '</div>' +
+      '<div>' +
+        '<div class="stage-no">STAGE ' + (S.level + 1) + ' / 10</div>' +
+        '<h2>' + lv.title + '</h2>' +
+        '<div class="role">职业角色：' + lv.role + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div id="stageBody"></div>';
+  renderEvent();
+}
+
+function renderEvent() {
+  const lv = currentLevel();
+  const body = $("stageBody");
+  if (S.eventIdx === 0) {
+    body.innerHTML =
+      '<div class="story narration">' +
+        '<div class="speaker">旁白</div>' +
+        '<p>' + lv.intro + '</p>' +
+        '<div class="case-note"><b>🔍 真实案例链接：</b>' + lv.caseNote + '</div>' +
+      '</div>' +
+      '<button class="btn primary" id="btnGoEvent">⚡ 开始决策</button>';
+    $("btnGoEvent").addEventListener("click", () => { S.eventIdx = 1; saveGame(); renderEvent(); });
+    return;
+  }
+  const ev = lv.events[S.eventIdx - 1];
+  if (!ev) { finishLevel(); return; }
+  body.innerHTML =
+    '<div class="event-box card">' +
+      '<div class="event-question">🤔 决策 ' + S.eventIdx + '：' + ev.text + '</div>' +
+      '<div class="choices" id="choiceList"></div>' +
+    '</div>' +
+    '<div class="nav-row"><button class="btn small ghost" id="btnBackMap">🗺 返回地图</button></div>';
+  $("btnBackMap").addEventListener("click", () => { saveGame(); showScreen("mapScreen"); renderMap(); });
+  const list = $("choiceList");
+  ev.choices.forEach((ch) => {
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.innerHTML =
+      '<div class="ch-title"><span>' + ch.label + '</span>' +
+      '<span class="ch-risk ' + (ch.risk === "high" ? "high" : ch.risk === "low" ? "low" : "mid") + '">' +
+      (ch.risk === "high" ? "高风险" : ch.risk === "low" ? "低风险" : "中风险") + '</span></div>' +
+      '<div class="ch-desc">' + ch.desc + '</div>';
+    b.addEventListener("click", () => resolveChoice(ev, ch, list));
+    list.appendChild(b);
+  });
+}
+
+function resolveChoice(ev, ch, list) {
+  // 禁用全部选项
+  list.querySelectorAll(".choice").forEach((b) => (b.disabled = true));
+  S.eventIdx += 1;
+  // 记住本关选择，供跨关剧情引用
+  S.flags["choice_" + S.level + "_" + (S.eventIdx - 2)] = ch.label;
+
+  // 基础效果
+  applyEffect(ch.effect);
+  if (ch.flag) S.flags[ch.flag] = true;
+
+  // 随机结果
+  const roll = Math.random() * 100;
+  let acc = 0, chosen = ch.outcomes[ch.outcomes.length - 1];
+  for (const o of ch.outcomes) { acc += o.w; if (roll < acc) { chosen = o; break; } }
+  applyEffect(chosen.effect);
+
+  // 检查失败
+  const failKey = checkFail();
+  const box = document.createElement("div");
+  box.className = "result-box card";
+  const titleCls = chosen.ok === "ok" ? "ok" : chosen.ok === "meh" ? "meh" : "bad";
+  const titleTxt = chosen.ok === "ok" ? "✅ 结果：顺利" : chosen.ok === "meh" ? "😐 结果：喜忧参半" : "❌ 结果：受挫";
+  const fxParts = [];
+  const fx = Object.assign({}, ch.effect || {}, chosen.effect || {});
+  for (const k of Object.keys(fx)) {
+    if (!fx[k]) continue;
+    fxParts.push('<span class="fx ' + (fx[k] >= 0 ? "up" : "down") + '">' + fxLabel(k, fx[k]) + '</span>');
+  }
+  box.innerHTML =
+    '<div class="result-title ' + titleCls + '">' + titleTxt + '</div>' +
+    '<p>' + chosen.text + '</p>' +
+    (fxParts.length ? '<div class="effect-line">' + fxParts.join("") + '</div>' : "");
+  if (failKey) {
+    box.innerHTML += '<button class="btn danger" id="btnFailEnd">💔 查看结局</button>';
+  } else {
+    box.innerHTML += '<button class="btn primary" id="btnNext">➡️ 继续</button>';
+  }
+  $("stageBody").appendChild(box);
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  if (failKey) {
+    $("btnFailEnd").addEventListener("click", () => { clearSave(); S = defaultState(); showFailEnding(failKey); });
+  } else {
+    $("btnNext").addEventListener("click", () => {
+      saveGame();
+      if (S.eventIdx > currentLevel().events.length) finishLevel();
+      else renderEvent();
+    });
+  }
+}
+
+function checkFail() {
+  if (S.metrics.funds <= 0) return "funds";
+  if (S.metrics.rep <= 0) return "rep";
+  if (S.metrics.evidence <= 0) return "evidence";
+  return null;
+}
+
+function finishLevel() {
+  S.levelDone[currentLevel().id] = true;
+  S.metrics.prog = clamp(S.metrics.prog + 10, 0, 100);
+  // 里程碑拨款：董事会按阶段完成追加研发预算
+  S.metrics.funds = clampMetric(S.metrics.funds + 14, "funds");
+  renderHud();
+  saveGame();
+
+  if (S.level >= LEVELS.length - 1) {
+    S.finished = true;
+    saveGame();
+    showFinalEnding();
+    return;
+  }
+  const c = $("gameContainer");
+  c.innerHTML =
+    '<div class="card result-box" style="text-align:center">' +
+      '<div style="font-size:52px">🎉</div>' +
+      '<h3 style="margin:8px 0">阶段完成：' + currentLevel().title + '</h3>' +
+      '<p style="color:#64748b">研发进度 +10。角色即将切换，项目将交棒给下一位负责人。</p>' +
+      '<div class="nav-row" style="justify-content:center">' +
+        '<button class="btn ghost" id="btnLvMap">🗺 返回地图</button>' +
+        '<button class="btn primary" id="btnLvNext">➡️ 进入下一阶段</button>' +
+      '</div>' +
+    '</div>';
+  $("btnLvMap").addEventListener("click", () => { showScreen("mapScreen"); renderMap(); });
+  $("btnLvNext").addEventListener("click", () => { S.level += 1; S.eventIdx = 0; saveGame(); startLevel(); });
+}
+
+/* ---------- 结局 ---------- */
+function computeRank() {
+  const m = S.metrics;
+  return m.funds + m.evidence + m.rep * 1.2 + m.prog;
+}
+function pickEnding() {
+  const score = computeRank();
+  if (score >= 300) return ENDINGS[0];
+  if (score >= 230) return ENDINGS[1];
+  if (score >= 160) return ENDINGS[2];
+  return ENDINGS[3];
+}
+function showFailEnding(key) {
+  const e = FAIL_ENDINGS[key];
+  renderEnd(e, true);
+}
+function showFinalEnding() {
+  renderEnd(pickEnding(), false);
+}
+function renderEnd(e, failed) {
+  const m = S.metrics;
+  showScreen("endScreen");
+  $("endContainer").innerHTML =
+    '<div class="end-face">' + e.face + '</div>' +
+    '<h2 class="end-title">' + e.title + '</h2>' +
+    '<p class="end-desc">' + e.text + '</p>' +
+    (failed ? "" : '<div class="rank-badge">综合评价：' + Math.round(computeRank()) + ' 分</div>') +
+    '<div class="end-stats">' +
+      '<div class="end-stat"><div class="v">' + m.funds + '</div><div class="l">💰 资金</div></div>' +
+      '<div class="end-stat"><div class="v">' + m.evidence + '</div><div class="l">🔬 科学证据</div></div>' +
+      '<div class="end-stat"><div class="v">' + m.rep + '</div><div class="l">⭐ 企业声誉</div></div>' +
+      '<div class="end-stat"><div class="v">' + m.prog + '</div><div class="l">📈 研发进度</div></div>' +
+    '</div>' +
+    '<div class="home-actions">' +
+      '<button class="btn primary" id="btnAgain">🔄 重新开始（尝试其他选择）</button>' +
+      '<button class="btn ghost" id="btnEndHome">🏠 回到主页</button>' +
+    '</div>';
+  $("btnAgain").addEventListener("click", () => { clearSave(); S = defaultState(); saveGame(); showScreen("mapScreen"); renderMap(); toast("新的旅程开始！选择第 1 关出发"); });
+  $("btnEndHome").addEventListener("click", () => { clearSave(); S = defaultState(); renderHome(); showScreen("homeScreen"); });
+}
+
+/* ---------- 事件绑定 ---------- */
+function bind() {
+  $("btnStart").addEventListener("click", () => {
+    const existing = loadGame();
+    const begin = () => { S = defaultState(); saveGame(); showScreen("mapScreen"); renderMap(); };
+    if (existing && !existing.finished) {
+      showModal("⚠️ 已有进行中的冒险", "重新开始将覆盖当前保存的进度，确定吗？", [
+        { label: "取消", style: "ghost" },
+        { label: "确定重开", style: "danger", onClick: begin }
+      ]);
+    } else begin();
+  });
+  $("btnContinue").addEventListener("click", () => {
+    const s = loadGame();
+    if (!s) { toast("没有找到存档"); return; }
+    S = s;
+    renderHud();
+    if (S.finished) { showFinalEnding(); return; }
+    showScreen("mapScreen");
+    renderMap();
+    toast("欢迎回来！继续你的研发之旅");
+  });
+  $("btnAbout").addEventListener("click", () => {
+    showModal("ℹ️ 玩法说明",
+      "<div style='text-align:left;font-size:.92rem'>" +
+      "<p><b>目标：</b>带领一款创新药走完从靶点发现到上市后监测的 10 个阶段。</p>" +
+      "<p><b>四项指标：</b>💰资金、🔬科学证据、⭐企业声誉、📈研发进度。任一关键指标归零，项目即告失败。</p>" +
+      "<p><b>决策：</b>每关有多个决策点，选择会带来随机结果，并影响后续关卡的发展。</p>" +
+      "<p><b>角色：</b>每关扮演不同职业角色，体验研发全链条。</p>" +
+      "<p><b>存档：</b>进度自动保存在本机浏览器中，可随时继续。</p>" +
+      "</div>",
+      [{ label: "明白了", style: "primary" }]);
+  });
+  $("btnBackHome").addEventListener("click", () => { saveGame(); showScreen("homeScreen"); renderHome(); });
+  $("btnReset").addEventListener("click", () => {
+    showModal("🗑 确认重置？", "所有进度与存档将被永久删除，无法恢复。", [
+      { label: "取消", style: "ghost" },
+      { label: "确认删除", style: "danger", onClick: () => { clearSave(); S = defaultState(); renderHome(); toast("进度已重置"); } }
+    ]);
+  });
+}
+
+/* ---------- 启动 ---------- */
+S = defaultState();
+renderHome();
+bind();
+</script>
 </body>
 </html>
